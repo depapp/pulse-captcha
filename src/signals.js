@@ -2,12 +2,13 @@
 
 // Pure signal logic for the four rounds. No DOM and no SDK, so it can be unit tested.
 
+const CONTEMPT = 2;
 const HAPPY = 5;
 const NEUTRAL = 6;
 
 /** Round 1: a pulse counts once the SDK reports it as stable a few times in a row. */
 class PulseCheck {
-    constructor({ needed = 3, min = 40, max = 180 } = {}) {
+    constructor({ needed = 2, min = 40, max = 180 } = {}) {
         Object.assign(this, { needed, min, max, streak: 0, bpm: null });
     }
 
@@ -72,12 +73,13 @@ class BreathSync {
 
 /** Round 3: hold an expression for a moment. The SDK scores expressions from 0 to 100. */
 class ExpressionHold {
-    constructor(type, { threshold = 60, holdSec = 1 } = {}) {
-        Object.assign(this, { type, threshold, holdSec, since: null, passed: false });
+    constructor(type, { threshold = 50, holdSec = 0.7 } = {}) {
+        Object.assign(this, { type, threshold, holdSec, since: null, passed: false, top: null });
     }
 
     feed(tSec, scores) {
         const score = (scores || []).find((s) => s.type === this.type);
+        this.top = (scores || []).reduce((a, b) => (b.confidence > (a?.confidence ?? 0) ? b : a), null)?.type ?? null;
         const on = !!score && score.confidence >= this.threshold;
         if (!on) this.since = null;
         else if (this.since === null) this.since = tSec;
@@ -105,4 +107,4 @@ class StareDown {
     }
 }
 
-module.exports = { PulseCheck, BreathSync, ExpressionHold, StareDown, HAPPY, NEUTRAL };
+module.exports = { PulseCheck, BreathSync, ExpressionHold, StareDown, CONTEMPT, HAPPY, NEUTRAL };

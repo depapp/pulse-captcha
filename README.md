@@ -8,9 +8,9 @@ It is a toy. It is not real bot protection and not a medical device.
 
 | Round | Signal | You pass when |
 | --- | --- | --- |
-| Show a heartbeat | Pulse rate | The SDK reports three stable pulse readings in a row |
+| Show a heartbeat | Pulse rate | The SDK reports two stable pulse readings in a row |
 | Breathe with the line | Chest breathing trace | Three breaths in a row match the 6 second pacer |
-| Smile on request | Expressions | A smile is held for one second |
+| Smile on request | Expressions | A clear smile is held for most of a second |
 | Don't blink at the terms | Blinking | Eight seconds pass with no blink |
 
 **Accessible mode** runs only the first two rounds. Every instruction is spoken, the breathing pacer is also a tone that rises and falls, and everything works from the keyboard. It needs no reading, typing, mouse or facial movement.

@@ -1,13 +1,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { PulseCheck, BreathSync, ExpressionHold, StareDown, HAPPY } = require('../src/signals');
+const { PulseCheck, BreathSync, ExpressionHold, StareDown, CONTEMPT, HAPPY } = require('../src/signals');
 
 test('pulse needs consecutive stable, plausible readings', () => {
     const check = new PulseCheck();
     check.feed({ value: 70, stable: true });
-    check.feed({ value: 71, stable: false });
-    check.feed({ value: 72, stable: true });
+    assert.equal(check.feed({ value: 71, stable: false }), false);
     assert.equal(check.feed({ value: 72, stable: true }), false);
     assert.equal(check.feed({ value: 73, stable: true }), true);
     assert.equal(new PulseCheck({ needed: 1 }).feed({ value: 0, stable: true }), false);
@@ -40,7 +39,7 @@ test('smile must be held', () => {
     hold.feed(0, [{ type: HAPPY, confidence: 90 }]);
     hold.feed(0.5, [{ type: HAPPY, confidence: 20 }]);
     assert.equal(hold.feed(1.2, [{ type: HAPPY, confidence: 90 }]), false);
-    assert.equal(hold.feed(2.3, [{ type: HAPPY, confidence: 90 }]), true);
+    assert.equal(hold.feed(2.0, [{ type: HAPPY, confidence: 90 }]), true);
 });
 
 test('one blink fails the stare, none passes', () => {
@@ -51,4 +50,11 @@ test('one blink fails the stare, none passes', () => {
     const starer = new StareDown({ durationSec: 3 });
     starer.feed(0, false);
     assert.equal(starer.feed(3.1, false), true);
+});
+
+test('a tight-lipped smile is reported as contempt, not a pass', () => {
+    const hold = new ExpressionHold(HAPPY);
+    hold.feed(0, [{ type: CONTEMPT, confidence: 85 }, { type: HAPPY, confidence: 15 }]);
+    assert.equal(hold.feed(2, [{ type: CONTEMPT, confidence: 85 }, { type: HAPPY, confidence: 15 }]), false);
+    assert.equal(hold.top, CONTEMPT);
 });

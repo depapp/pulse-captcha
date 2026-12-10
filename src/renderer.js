@@ -5,7 +5,7 @@ const {
     breathingMetrics, cardioMetrics, faceMetrics,
 } = require('@smartspectra/node-sdk/renderer');
 const { decodeMetrics } = require('@smartspectra/node-sdk/messages');
-const { PulseCheck, BreathSync, ExpressionHold, StareDown, HAPPY } = require('./signals');
+const { PulseCheck, BreathSync, ExpressionHold, StareDown, CONTEMPT, HAPPY } = require('./signals');
 
 const params = new URLSearchParams(location.hash.slice(1));
 const API_KEY = params.get('key') || '';
@@ -43,7 +43,7 @@ const TERMS = [
 const ROUNDS = {
     pulse: {
         label: 'Show a heartbeat',
-        say: 'Round one. Sit still and look at the camera. I am checking that you have a pulse. This takes about twenty seconds.',
+        say: 'Sit still and look at the camera. I am checking that you have a pulse. This takes about twenty seconds.',
         timeoutSec: 75,
         make: () => new PulseCheck(),
         onPulse: (check, reading) => check.feed(reading),
@@ -62,16 +62,18 @@ const ROUNDS = {
     },
     smile: {
         label: 'Smile on request',
-        say: 'Round three. Smile at the camera and hold it for one second. It does not have to be sincere.',
+        say: 'Give the camera a big smile, teeth and all. It does not have to be sincere.',
         timeoutSec: 30,
         make: () => new ExpressionHold(HAPPY),
         onExpression: (check, t, scores) => check.feed(t, scores),
+        progress: (check) => (check.top === CONTEMPT
+            ? 'That reads as contempt. Fair, but I asked for a smile. Show some teeth.' : ''),
         pass: () => 'Smile detected. Noted in your file.',
         fail: 'No smile detected. Try a bigger one.',
     },
     stare: {
         label: "Don't blink at the terms",
-        say: 'Final round. Read the terms and conditions for eight seconds without blinking.',
+        say: 'Read the terms and conditions for eight seconds without blinking.',
         timeoutSec: 20,
         make: () => new StareDown({ durationSec: 8 }),
         onTick: (check, t) => check.feed(t, false),
