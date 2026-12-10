@@ -70,9 +70,9 @@ class BreathSync {
     }
 }
 
-/** Round 3: hold an expression for a moment. */
+/** Round 3: hold an expression for a moment. The SDK scores expressions from 0 to 100. */
 class ExpressionHold {
-    constructor(type, { threshold = 0.6, holdSec = 1 } = {}) {
+    constructor(type, { threshold = 60, holdSec = 1 } = {}) {
         Object.assign(this, { type, threshold, holdSec, since: null, passed: false });
     }
 

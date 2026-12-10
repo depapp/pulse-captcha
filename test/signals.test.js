@@ -37,10 +37,10 @@ test('a flat signal has no breaths', () => {
 
 test('smile must be held', () => {
     const hold = new ExpressionHold(HAPPY);
-    hold.feed(0, [{ type: HAPPY, confidence: 0.9 }]);
-    hold.feed(0.5, [{ type: HAPPY, confidence: 0.2 }]);
-    assert.equal(hold.feed(1.2, [{ type: HAPPY, confidence: 0.9 }]), false);
-    assert.equal(hold.feed(2.3, [{ type: HAPPY, confidence: 0.9 }]), true);
+    hold.feed(0, [{ type: HAPPY, confidence: 90 }]);
+    hold.feed(0.5, [{ type: HAPPY, confidence: 20 }]);
+    assert.equal(hold.feed(1.2, [{ type: HAPPY, confidence: 90 }]), false);
+    assert.equal(hold.feed(2.3, [{ type: HAPPY, confidence: 90 }]), true);
 });
 
 test('one blink fails the stare, none passes', () => {

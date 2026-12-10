@@ -34,10 +34,11 @@ function createWindow() {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
 
-    // PULSE_CAPTCHA_VIDEO plays a recorded clip instead of the webcam. It exists
-    // for development on machines without a camera and is shown on screen when used.
+    // Development options for machines without a camera: PULSE_CAPTCHA_VIDEO plays a
+    // recorded clip (labelled on screen), PULSE_CAPTCHA_ROUNDS picks which rounds run.
     const params = new URLSearchParams({ key: readApiKey() });
     if (process.env.PULSE_CAPTCHA_VIDEO) params.set('video', process.env.PULSE_CAPTCHA_VIDEO);
+    if (process.env.PULSE_CAPTCHA_ROUNDS) params.set('rounds', process.env.PULSE_CAPTCHA_ROUNDS);
     win.loadFile(path.join(__dirname, 'index.html'), { hash: params.toString() });
 }
 

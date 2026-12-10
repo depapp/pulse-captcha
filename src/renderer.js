@@ -10,6 +10,7 @@ const { PulseCheck, BreathSync, ExpressionHold, StareDown, HAPPY } = require('./
 const params = new URLSearchParams(location.hash.slice(1));
 const API_KEY = params.get('key') || '';
 const DEV_VIDEO = params.get('video');
+const DEV_ROUNDS = params.get('rounds');
 const BREATH_PERIOD_SEC = 6;
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +85,7 @@ const ROUNDS = {
 
 const state = {
     sdk: null, mode: 'standard', order: [], index: 0, check: null,
-    deadline: 0, waiting: false, blinks: 0, lastBlink: false,
+    deadline: 0, waiting: false, blinks: 0, lastBlinkTs: 0,
     bpm: null, breathRate: null, lastTraceTs: 0, trace: [], startedAt: 0,
 };
 
@@ -237,16 +238,19 @@ function handleMetrics(metrics) {
     }
     drawTrace();
     for (const blink of metrics.face?.blinking ?? []) {
-        if (blink.detected && !state.lastBlink) {
+        const ts = Number(blink.timestamp) / 1e6;
+        if (ts <= state.lastBlinkTs) continue;
+        // One blink spans several samples and can flicker, so count it once.
+        if (blink.detected && ts - state.lastBlinkTs > 0.4) {
             state.blinks += 1;
             $('r-blinks').textContent = state.blinks;
             if (r.onBlink) r.onBlink(state.check, now());
         }
-        state.lastBlink = !!blink.detected;
+        if (blink.detected) state.lastBlinkTs = ts;
     }
     for (const expression of metrics.face?.expression ?? []) {
         const happy = (expression.scores ?? []).find((s) => s.type === HAPPY);
-        $('r-smile').textContent = happy ? `${Math.round(happy.confidence * 100)}%` : '--';
+        $('r-smile').textContent = happy ? `${Math.round(happy.confidence)}%` : '--';
         if (r.onExpression) r.onExpression(state.check, now(), expression.scores);
     }
     evaluate();
@@ -265,7 +269,8 @@ async function devVideoStream() {
 async function start(mode) {
     Object.assign(state, {
         mode, index: 0, blinks: 0, trace: [], lastTraceTs: 0, bpm: null, breathRate: null,
-        order: mode === 'accessible' ? ['pulse', 'breath'] : ['pulse', 'breath', 'smile', 'stare'],
+        order: DEV_ROUNDS ? DEV_ROUNDS.split(',')
+            : mode === 'accessible' ? ['pulse', 'breath'] : ['pulse', 'breath', 'smile', 'stare'],
         startedAt: now(),
     });
     document.body.classList.toggle('accessible', mode === 'accessible');
