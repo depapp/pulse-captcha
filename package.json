@@ -1,0 +1,19 @@
+{
+  "name": "pulse-captcha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A CAPTCHA that checks you have a pulse. Built with the Presage SmartSpectra SDK.",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild src/renderer.js --bundle --outfile=dist/renderer.bundle.js --platform=browser --format=iife --log-level=warning",
+    "start": "npm run build && electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "electron": "^43.8.1",
+    "esbuild": "^0.25.0"
+  }
+}

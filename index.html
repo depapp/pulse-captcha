@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; media-src 'self' blob: file:; script-src 'self'">
+<title>Pulse CAPTCHA</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+  <section class="signup" aria-labelledby="signup-title">
+    <h1 id="signup-title">Create your account</h1>
+    <p class="muted">Totally Real Website, Inc.</p>
+    <label>Email <input type="email" value="human@example.com" autocomplete="off"></label>
+    <label>Password <input type="password" value="hunter2hunter2" autocomplete="off"></label>
+
+    <div class="captcha" id="captcha">
+      <button id="checkbox" class="checkbox" role="checkbox" aria-checked="false" aria-label="I'm not a robot"></button>
+      <span id="captcha-label">I'm not a robot</span>
+      <span class="brand">pulseCAPTCHA<br><small>proof of heartbeat</small></span>
+    </div>
+    <button id="submit" class="primary" disabled>Sign up</button>
+    <p id="receipt" class="receipt" hidden></p>
+  </section>
+
+  <section class="challenge" id="challenge" hidden aria-labelledby="challenge-title">
+    <div id="consent">
+      <h2 id="challenge-title">Before the camera turns on</h2>
+      <ul>
+        <li>This check reads your <b>pulse, breathing and facial expression</b> from your webcam with the Presage SmartSpectra SDK.</li>
+        <li>Video is processed <b>on this computer</b>. No frames and no readings are saved or sent anywhere by this app.</li>
+        <li>The SDK contacts Presage only to check the API key. Its diagnostic telemetry is turned off.</li>
+        <li>Readings are discarded when you close the check. This is a toy, <b>not a medical device</b> and not real bot protection.</li>
+      </ul>
+      <p>Choose how to take the check. You can stop at any time.</p>
+      <div class="row">
+        <button id="start-standard" class="primary">I agree, start (4 rounds)</button>
+        <button id="start-accessible" class="primary alt">I agree, start accessible mode</button>
+        <button id="decline">No thanks</button>
+      </div>
+      <p class="muted">Accessible mode is spoken aloud and needs no reading, typing, mouse or facial movement: only a pulse and three slow breaths.</p>
+    </div>
+
+    <div id="game" hidden>
+      <div class="stage">
+        <div class="camera">
+          <video id="preview" autoplay muted playsinline></video>
+          <div id="pacer" class="pacer" hidden><div id="pacer-dot"></div></div>
+          <div id="terms" class="terms" hidden><div id="terms-text"></div></div>
+          <p id="source-note" class="source-note" hidden>Development mode: recorded clip, not a live camera</p>
+        </div>
+        <div class="side">
+          <ol id="rounds" class="rounds"></ol>
+          <dl class="readouts">
+            <div><dt>Pulse</dt><dd id="r-pulse">--</dd></div>
+            <div><dt>Breaths/min</dt><dd id="r-breath">--</dd></div>
+            <div><dt>Smile</dt><dd id="r-smile">--</dd></div>
+            <div><dt>Blinks</dt><dd id="r-blinks">0</dd></div>
+          </dl>
+          <canvas id="trace" width="300" height="70" aria-label="Live breathing trace"></canvas>
+        </div>
+      </div>
+      <p id="instruction" class="instruction" role="status" aria-live="assertive"></p>
+      <p id="hint" class="hint" role="status" aria-live="polite"></p>
+      <div class="row">
+        <button id="retry" hidden>Try this round again</button>
+        <button id="stop">Stop and turn off camera</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="dist/renderer.bundle.js"></script>
+</body>
+</html>
