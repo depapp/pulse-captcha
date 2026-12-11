@@ -25,21 +25,23 @@ class PulseCheck {
 }
 
 /**
- * Round 2: the player breathes with a pacer. A breath counts when the time between
+ * Round 2: the player breathes with a pacer. A breath is in time when the gap between
  * two peaks of the chest trace is close to the pacer period. Comparing periods, not
- * phase, keeps this independent of the SDK's processing delay.
+ * phase, keeps this independent of the SDK's processing delay. One off breath is
+ * forgiven: the round passes on `needed` in-time breaths out of the last `needed + 1`.
  */
 class BreathSync {
-    constructor({ periodSec = 6, tolerance = 0.25, needed = 3, halfWindowSec = 1.2 } = {}) {
-        Object.assign(this, { periodSec, tolerance, needed, halfWindowSec });
+    constructor({ periodSec = 6, tolerance = 0.3, needed = 3, halfWindowSec = 1.2, rangeWindowSec = 12 } = {}) {
+        Object.assign(this, { periodSec, tolerance, needed, halfWindowSec, rangeWindowSec });
         this.samples = [];
         this.peaks = [];
-        this.matched = 0;
+        this.intervals = [];
+        this.lastGapSec = null;
     }
 
     feed(tSec, value) {
         this.samples.push({ t: tSec, v: value });
-        while (this.samples.length && tSec - this.samples[0].t > 20) this.samples.shift();
+        while (this.samples.length && tSec - this.samples[0].t > this.rangeWindowSec) this.samples.shift();
         this.#detectPeak(tSec);
         return this.passed;
     }
@@ -50,20 +52,24 @@ class BreathSync {
         const candidate = this.samples.findLast((s) => now - s.t >= this.halfWindowSec);
         if (!candidate) return;
         const lastPeak = this.peaks.at(-1);
-        if (lastPeak && candidate.t - lastPeak <= this.halfWindowSec) return;
+        if (lastPeak !== undefined && candidate.t - lastPeak <= this.halfWindowSec) return;
         const around = this.samples.filter((s) => Math.abs(s.t - candidate.t) <= this.halfWindowSec);
         if (around.some((s) => s.v > candidate.v)) return;
         const values = this.samples.map((s) => s.v);
         const range = Math.max(...values) - Math.min(...values);
         const dip = candidate.v - Math.min(...around.map((s) => s.v));
-        if (range === 0 || dip < 0.2 * range) return;
+        if (range === 0 || dip < 0.15 * range) return;
 
         if (lastPeak !== undefined) {
-            const interval = candidate.t - lastPeak;
-            const off = Math.abs(interval - this.periodSec) / this.periodSec;
-            this.matched = off <= this.tolerance ? this.matched + 1 : 0;
+            this.lastGapSec = candidate.t - lastPeak;
+            const off = Math.abs(this.lastGapSec - this.periodSec) / this.periodSec;
+            this.intervals.push(off <= this.tolerance);
         }
         this.peaks.push(candidate.t);
+    }
+
+    get matched() {
+        return this.intervals.slice(-(this.needed + 1)).filter(Boolean).length;
     }
 
     get passed() {

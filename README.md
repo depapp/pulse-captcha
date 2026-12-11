@@ -9,7 +9,7 @@ It is a toy. It is not real bot protection and not a medical device.
 | Round | Signal | You pass when |
 | --- | --- | --- |
 | Show a heartbeat | Pulse rate | The SDK reports two stable pulse readings in a row |
-| Breathe with the line | Chest breathing trace | Three breaths in a row match the 6 second pacer |
+| Breathe with the line | Chest breathing trace | Three of the last four breaths match the 6 second pacer |
 | Smile on request | Expressions | A clear smile is held for most of a second |
 | Don't blink at the terms | Blinking | Eight seconds pass with no blink |
 

@@ -28,6 +28,18 @@ test('breathing twice as fast as the pacer fails', () => {
     assert.equal(sync.passed, false);
 });
 
+test('one off breath is forgiven, steady fast breathing is not', () => {
+    const sync = new BreathSync({ periodSec: 6 });
+    let t = 0;
+    for (const period of [6, 6, 3, 6, 6]) {
+        for (let p = 0; p < period; p += 1 / 15, t += 1 / 15) sync.feed(t, Math.sin((2 * Math.PI * p) / period));
+    }
+    assert.equal(sync.passed, true);
+    const fast = new BreathSync({ periodSec: 6 });
+    breathe(fast, 4, 60);
+    assert.equal(fast.passed, false);
+});
+
 test('a flat signal has no breaths', () => {
     const sync = new BreathSync();
     for (let t = 0; t < 40; t += 0.1) sync.feed(t, 1);

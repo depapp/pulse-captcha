@@ -52,11 +52,16 @@ const ROUNDS = {
     },
     breath: {
         label: 'Breathe with the line',
-        say: 'Breathe in as the dot and the tone go up, and out as they come down. Three slow breaths in time will do it.',
+        say: 'Breathe in as the dot and the tone go up, and out as they come down. Three slow breaths in time will do it, and one off breath is forgiven.',
         timeoutSec: 80,
         make: () => new BreathSync({ periodSec: BREATH_PERIOD_SEC }),
         onBreathSample: (check, t, v) => check.feed(t, v),
-        progress: (check) => `Breaths in time: ${check.matched} of ${check.needed}`,
+        progress: (check) => {
+            const gap = check.lastGapSec;
+            const note = gap === null || check.intervals.at(-1) ? ''
+                : gap < BREATH_PERIOD_SEC ? ' Last breath was too fast, slow down.' : ' Last breath was too slow.';
+            return `Breaths in time: ${check.matched} of ${check.needed}.${note}`;
+        },
         pass: () => 'Three breaths in time. Bots are bad at this.',
         fail: 'Your breathing did not match the pace. Follow the dot or the tone and try again.',
     },
